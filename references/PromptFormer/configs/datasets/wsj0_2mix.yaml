@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+experiment:
+  name: promptformer-wsj0-2mix
+
+output_dir: ../../outputs/promptformer_wsj0_2mix
+
+dataset:
+  # Fully-overlapped, minimum-length, 8 kHz WSJ0-2mix.
+  scp_dir: ../../data/scp_ss_8k_wsj0mix
+
+logging:
+  wandb:
+    name: promptformer-wsj0-2mix
+    tags: [promptformer, wsj0-2mix, mrstft, dysample-1d-static]

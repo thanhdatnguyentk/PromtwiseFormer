@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+experiment:
+  name: promptformer-libri2mix
+
+output_dir: ../../outputs/promptformer_libri2mix
+
+dataset:
+  # Clean train-100, fully-overlapped, minimum-length, 8 kHz Libri2Mix.
+  scp_dir: ../../data/scp_ss_8k_libri
+
+logging:
+  wandb:
+    name: promptformer-libri2mix
+    tags: [promptformer, libri2mix, clean, mrstft, dysample-1d-static]

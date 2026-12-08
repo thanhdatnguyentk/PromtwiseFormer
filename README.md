@@ -13,11 +13,15 @@ Workspace nghiên cứu, tái lập chuẩn **SepReformer-B (`A0`)** và triển
 ```text
 PromtwiseFormer/
 ├── README.md                                       # Tài liệu khởi tạo nhanh cho team dev trên 2× RTX 5090
-├── .gitignore                                      # Chặn data/, references/, .venv/, runs/, *.scp, *.pth, *.wav
+├── .gitignore                                      # Chặn data/, .venv/, runs/, manifests/*.scp, checkpoints cục bộ
+├── .gitattributes                                  # Quản lý trọng số lớn (epoch.0180.pth ~170 MB) qua Git LFS
 ├── docs/
 │   ├── 01_roadmap_sepreformer_promptformer.md      # Lộ trình tổng thể & khảo sát related work (SepReformer, PromptFormer, SepTDA, SR-CorrNet...)
 │   ├── 02_spec_sepreformer_b_a0_rtx5050.md         # Đặc tả Clean-Room Baseline A0 đã triển khai & kiểm thử parity
 │   └── 03_spec_promptformer_2x_rtx5090.md          # ĐẶC TẢ CHÍNH CHO TEAM DEV: Fix 8 lỗi gốc, WSJ0-2mix min_segment, B1/B2/B3 & lịch 2× RTX 5090
+├── references/                                     # CHỈ ĐỌC (Read-only Reference) — đã đi kèm sẵn trong repo
+│   ├── SepReformer/                                # Code gốc SepReformer (6dd3d16), .scp chuẩn data/scp_ss_8k*, & epoch.0180.pth (Git LFS)
+│   └── PromptFormer/                               # Code gốc PromptFormer (ffe4c81) để đối chiếu audit
 └── sepre_project/                                  # Clean-room PyTorch codebase (đã pass 9/9 pytest parity < 1e-7 với epoch.0180.pth)
     ├── configs/                                    # YAML cấu hình chuẩn hóa (a0_sepreformer_b.yaml, a0_libri2mix.yaml, ...)
     ├── manifests/                                  # Chứa *.scp theo máy cục bộ (ignored bởi git)
@@ -37,18 +41,16 @@ PromtwiseFormer/
 
 ## 2. Hướng dẫn Quickstart trên Máy chủ `2 × RTX 5090` (Ubuntu Linux)
 
-### Bước 1: Clone repo chính và 2 repo đối chứng chỉ đọc (`references/`)
+### Bước 1: Clone repo (kèm sẵn `references/` và trọng số `epoch.0180.pth` qua Git LFS)
 
 ```bash
+git lfs install
 git clone https://github.com/thanhdatnguyentk/PromtwiseFormer.git
 cd PromtwiseFormer
 
-# Tạo thư mục đối chứng (bắt buộc để chạy pytest parity & verify khóa .scp gốc)
-mkdir -p references data
-git clone https://github.com/dmlguq456/SepReformer.git references/SepReformer
-(cd references/SepReformer && git lfs install && git lfs pull)
-
-git clone https://github.com/hnam-1765/PromptFormer.git references/PromptFormer
+# Đảm bảo kéo đầy đủ file trọng số Git LFS epoch.0180.pth (~178 MB)
+git lfs pull
+mkdir -p data
 ```
 
 > Kiểm tra file `references/SepReformer/models/SepReformer_Base_WSJ0/log/scratch_weights/epoch.0180.pth` có kích thước thật **~178 MB** (`178,067,890` bytes), không phải file pointer Git LFS vài trăm byte.

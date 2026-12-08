@@ -1,0 +1,107 @@
+seed: 42
+
+dataset:
+  sample_rate: 8000
+  max_length: 32000
+  train:
+    mixture: tr_mix.scp
+    sources: [tr_s1.scp, tr_s2.scp]
+  valid:
+    mixture: cv_mix.scp
+    sources: [cv_s1.scp, cv_s2.scp]
+  test:
+    mixture: tt_mix.scp
+    sources: [tt_s1.scp, tt_s2.scp]
+
+dataloader:
+  batch_size: 2
+  num_workers: 12
+  pin_memory: false
+  drop_last: false
+
+model:
+  num_stages: 4
+  num_speakers: 2
+  audio_encoder:
+    in_channels: 1
+    out_channels: 256
+    kernel_size: 16
+    stride: 4
+    groups: 1
+    bias: false
+  feature_projector:
+    num_channels: 256
+    in_channels: 256
+    out_channels: 128
+    kernel_size: 1
+    bias: false
+  separator:
+    num_heads: 8
+    max_position: 2000
+    dropout: 0.05
+    local_kernel_size: 65
+    down_kernel_size: 5
+    prompt:
+      num_tokens: 16
+      hidden_scale: 4
+      init_std: 0.02
+      refine_kernel_size: 3
+    dysample:
+      groups: 4
+      scope_factor: 0.25
+      align_corners: false
+      padding_mode: border
+  output_layer:
+    in_channels: 256
+    out_channels: 128
+    masking: false
+  audio_decoder:
+    in_channels: 256
+    out_channels: 1
+    kernel_size: 16
+    stride: 4
+    bias: false
+
+loss:
+  multi_resolution_stft:
+    - frame_length: 256
+      frame_shift: 64
+      weight: 0.25
+    - frame_length: 512
+      frame_shift: 128
+      weight: 0.5
+    - frame_length: 1024
+      frame_shift: 256
+      weight: 0.25
+
+optimization:
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-2
+  warmup_steps: 1000
+  plateau:
+    factor: 0.8
+    patience: 2
+    min_lr: 1.0e-10
+
+training:
+  epochs: 200
+  checkpoint_start_epoch: 130
+  clip_grad_norm: 5.0
+  gradient_accumulation_steps: 1
+  auxiliary_loss:
+    initial_weight: 0.4
+    decay_start_epoch: 101
+    decay_every: 5
+    decay_factor: 0.8
+  evaluate_test_epochs: [100, 120, 150, 170]
+
+runtime:
+  device: auto
+  devices: [0]
+
+logging:
+  tensorboard:
+    enabled: false
+  wandb:
+    enabled: false
+    project: PromptFormer

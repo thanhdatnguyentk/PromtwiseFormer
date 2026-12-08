@@ -1,6 +1,5 @@
-# Datasets & Read-only Reference Repositories (anchored to repo root so sepre_project/src/data/ is tracked)
+# Datasets (anchored to repo root so sepre_project/src/data/ and references/ scripts are tracked)
 /data/
-/references/
 
 # Python & Virtual Environments
 .venv/
@@ -39,3 +38,8 @@ checkpoints/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Explicitly track read-only reference files (.scp, sample .wav, LFS checkpoint)
+!/references/**/*.scp
+!/references/**/*.wav
+!/references/SepReformer/models/SepReformer_Base_WSJ0/log/scratch_weights/epoch.0180.pth

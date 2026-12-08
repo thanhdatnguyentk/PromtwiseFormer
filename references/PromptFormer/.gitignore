@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Test, lint, and coverage caches
+.coverage
+.coverage.*
+.mypy_cache/
+.pytest_cache/
+.pytype/
+.ruff_cache/
+htmlcov/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Local datasets and generated manifests
+data/
+
+# Training and evaluation artifacts
+checkpoints/
+logs/
+outputs/
+run_pids/
+runs/
+wandb/
+*.csv
+*.exit
+*.log
+*.pid
+*.pkl
+*.pt
+*.pth
+
+# Generated audio (the tracked input under examples/audio/ is unaffected)
+*_input.wav
+*_mixture.wav
+*_speaker_*.wav

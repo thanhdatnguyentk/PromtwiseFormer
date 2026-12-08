@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+experiment:
+  name: promptformer-whamr
+
+output_dir: ../../outputs/promptformer_whamr
+
+dataset:
+  # Noisy/reverberant mixtures with the two anechoic speakers as targets.
+  scp_dir: ../../data/scp_ss_8k_whamr
+
+logging:
+  wandb:
+    name: promptformer-whamr
+    tags: [promptformer, whamr, noisy-reverberant, mrstft, dysample-1d-static]

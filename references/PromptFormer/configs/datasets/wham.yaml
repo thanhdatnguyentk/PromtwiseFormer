@@ -1,0 +1,15 @@
+extends: ../base.yaml
+
+experiment:
+  name: promptformer-wham
+
+output_dir: ../../outputs/promptformer_wham
+
+dataset:
+  # Official noisy mixtures with the two clean speakers as targets.
+  scp_dir: ../../data/scp_ss_8k_wham
+
+logging:
+  wandb:
+    name: promptformer-wham
+    tags: [promptformer, wham, noisy, mrstft, dysample-1d-static]

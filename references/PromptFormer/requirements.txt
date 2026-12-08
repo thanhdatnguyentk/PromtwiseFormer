@@ -1,0 +1,7 @@
+torch>=2.1
+soundfile>=0.12
+PyYAML>=6.0
+loguru>=0.7
+tqdm>=4.66
+numpy>=1.24
+mir_eval>=0.7,<0.9

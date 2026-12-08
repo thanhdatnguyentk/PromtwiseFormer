@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptformer-separation"
+version = "0.1.0"
+description = "Prompt-conditioned time-domain speech separation with static DySample-1D."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Nam Hoai" }
+]
+keywords = [
+  "audio",
+  "deep-learning",
+  "prompt-learning",
+  "speech-separation",
+  "source-separation",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Sound/Audio :: Analysis",
+]
+dependencies = [
+  "torch>=2.1",
+  "soundfile>=0.12",
+  "PyYAML>=6.0",
+  "loguru>=0.7",
+  "tqdm>=4.66",
+  "numpy>=1.24",
+  "mir_eval>=0.7,<0.9",
+]
+
+[project.scripts]
+promptformer = "promptformer.cli:main"
+
+[project.optional-dependencies]
+logging = [
+  "tensorboard>=2.14",
+  "wandb>=0.16",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.12",
+]
+
+[tool.setuptools.packages.find]
+include = ["promptformer*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+docstring-code-format = true
+quote-style = "double"
