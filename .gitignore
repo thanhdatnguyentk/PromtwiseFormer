@@ -1,0 +1,41 @@
+# Datasets & Read-only Reference Repositories (anchored to repo root so sepre_project/src/data/ is tracked)
+/data/
+/references/
+
+# Python & Virtual Environments
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+**/.pytest_cache/
+
+# Training Artifacts & Checkpoints
+runs/
+**/runs/
+checkpoints/
+**/checkpoints/
+*.pth
+*.pth.tmp
+*.pt
+*.pkl
+*.ckpt
+
+# Audio, Archives & Local Manifests (.scp contains machine-specific absolute paths)
+*.wav
+*.flac
+*.tar.gz
+*.zip
+*.scp
+!*.gitkeep
+!**/.gitkeep
+
+# Logs, IDE & OS metadata
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

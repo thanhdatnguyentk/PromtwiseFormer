@@ -1,0 +1,29 @@
+# Python & venv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Training artifacts & checkpoints
+runs/
+checkpoints/
+*.pth
+*.pth.tmp
+*.pt
+*.pkl
+*.ckpt
+
+# Data & audio
+*.wav
+*.flac
+*.scp
+manifests/**/*.scp
+!manifests/**/.gitkeep
+
+# Logs & IDE
+*.log
+.vscode/
+.idea/
+.DS_Store

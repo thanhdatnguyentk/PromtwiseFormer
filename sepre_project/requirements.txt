@@ -1,0 +1,16 @@
+# Install PyTorch >= 2.7.0 with CUDA 12.8 for RTX 5050 (Blackwell sm_120) FIRST:
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+# Then install the remaining dependencies:
+#   pip install -r requirements.txt
+
+soundfile>=0.12.1
+scipy>=1.11.0
+pyyaml>=6.0.1
+tqdm>=4.66.0
+tensorboard>=2.16.0
+ptflops>=0.7.3
+pytest>=8.0.0
+mir_eval>=0.7
+numpy>=1.26.0
+# Only required by tests/ to import read-only references/SepReformer without editing it:
+loguru>=0.7.2

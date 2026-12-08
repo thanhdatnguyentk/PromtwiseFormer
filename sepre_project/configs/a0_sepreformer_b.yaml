@@ -1,0 +1,132 @@
+experiment:
+  name: "a0_sepreformer_b"
+  seed: 42
+  output_dir: "runs/a0_sepreformer_b"
+
+runtime:
+  device: "cuda"
+  tf32: true
+  cudnn_benchmark: false
+  # Windows WDDM does not support expandable_segments:True; max_split_size_mb:128 is a safe fallback.
+  # On Linux, expandable_segments:True can be used instead.
+  cuda_alloc_conf: "max_split_size_mb:128"
+  # Empirical RTX 5050 (8 GB) at batch_size=2, T=32000 (4s):
+  #   false -> 11.635 GB Peak VRAM (spills to WDDM RAM, ~17.2 s/step)
+  #   true  ->  4.732 GB Peak VRAM (~1.22 s/step, 14.1x faster, BN-safe recomputation)
+  gradient_checkpointing: true
+
+dataset:
+  sampling_rate: 8000
+  # Matches official SepReformer_Base_WSJ0/configs.yaml:
+  # tr/cv segments <= 6s (48000) are stored in min_segment; samples > 4s (32000) are randomly cropped to 4s during train/valid.
+  # test utterances keep full uncropped length.
+  max_len: 32000
+  manifests_dir: "manifests/wsj0_2mix"
+  train:
+    mixture: "tr_mix.scp"
+    spk1: "tr_s1.scp"
+    spk2: "tr_s2.scp"
+  valid:
+    mixture: "cv_mix.scp"
+    spk1: "cv_s1.scp"
+    spk2: "cv_s2.scp"
+  test:
+    mixture: "tt_mix.scp"
+    spk1: "tt_s1.scp"
+    spk2: "tt_s2.scp"
+
+dataloader:
+  # Hard rule: batch_size=2 for train/valid to preserve BatchNorm1d statistics.
+  # test partition always enforces batch_size=1.
+  batch_size: 2
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: false
+  drop_last: false
+
+model:
+  num_stages: 4
+  num_spks: 2
+  audio_encoder:
+    in_channels: 1
+    out_channels: 256
+    kernel_size: 16
+    stride: 4
+    groups: 1
+    bias: false
+  feature_projector:
+    in_channels: 256
+    out_channels: 128
+    kernel_size: 1
+    bias: false
+  separator:
+    num_stages: 4
+    relative_pe:
+      in_channels: 128
+      num_heads: 8
+      maxlen: 2000
+      embed_v: false
+    enc_stage:
+      num_heads: 8
+      local_kernel_size: 65
+      dropout: 0.05
+      down_kernel_size: 5
+    dec_stage:
+      num_heads: 8
+      local_kernel_size: 65
+      dropout: 0.05
+    splitter:
+      type: "fixed_conv"
+      in_channels: 128
+      num_spks: 2
+    upsampler:
+      type: "nearest"
+  output_layer:
+    in_channels: 256
+    out_channels: 128
+    num_spks: 2
+  audio_decoder:
+    in_channels: 256
+    out_channels: 1
+    kernel_size: 16
+    stride: 4
+    bias: false
+
+criterion:
+  type: "sepreformer_multistage"
+  num_spks: 2
+  num_stages: 4
+  scale_inv: true
+  clip_sisnr_db: 30.0
+  aux_stft:
+    frame_length: 512
+    frame_shift: 128
+    window: "hann"
+  alpha_init: 0.4
+  alpha_decay_start_epoch: 100
+  alpha_decay_factor: 0.8
+  alpha_decay_every: 5
+
+optimizer:
+  type: "AdamW"
+  lr: 1.0e-3
+  betas: [0.9, 0.999]
+  weight_decay: 1.0e-2
+
+scheduler:
+  warmup_steps: 1000
+  start_scheduling_epoch: 50
+  plateau:
+    mode: "min"
+    factor: 0.8
+    # Note: official SepReformer_Base_WSJ0/configs.yaml uses patience: 2 (spec prose mentions 3).
+    # Keep patience: 2 for exact official baseline parity.
+    patience: 2
+    min_lr: 1.0e-10
+
+trainer:
+  max_epochs: 200
+  grad_clip_norm: 5.0
+  keep_last_n: 5
+  milestone_epochs: [100, 180]
+  log_interval: 200
